@@ -1,13 +1,13 @@
-# [CVPR 2025] ProtoDepth
+# [ICCV 2025] Calibration Tokens
 
-This is the repository that contains source code for the [ProtoDepth website](https://protodepth.github.io).
+This is the repository that contains source code for the [Calibration Tokens website](https://Suchisrit.github.io).
 
-If you find ProtoDepth useful for your work please cite:
+If you find Calibration Tokens useful for your work please cite:
 ```
-@article{rim2025protodepth,
-  title={ProtoDepth: Unsupervised Continual Depth Completion with Prototypes},
-  author={Rim, Patrick and Park, Hyoungseob and Gangopadhyay, S and Zeng, Ziyao and Chung, Younjoon and Wong, Alex},
-  journal={arXiv preprint arXiv:2503.12745},
+@article{gangopadhyay2025extending,
+  title={Extending foundational monocular depth estimators to fisheye cameras with calibration tokens},
+  author={Gangopadhyay, Suchisrit and Kim, Jung-Hee and Chen, Xien and Rim, Patrick and Park, Hyoungseob and Wong, Alex},
+  journal={arXiv preprint arXiv:2508.04928},
   year={2025}
 }
 ```
