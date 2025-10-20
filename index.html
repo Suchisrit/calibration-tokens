@@ -73,14 +73,14 @@
           </div>
 
           <div class="is-size-5 publication-authors">
-            <span class="author-block">CVPR 2025</span>
+            <span class="author-block">ICCV 2025</span>
           </div>
 
           <div class="column has-text-centered">
             <div class="publication-links">
               <!-- PDF Link. -->
               <span class="link-block">
-                <a href="https://arxiv.org/pdf/2503.12745"
+                <a href="https://arxiv.org/pdf/2508.04928"
                    class="external-link button is-normal is-rounded is-dark">
                   <span class="icon">
                       <i class="fas fa-file-pdf"></i>
@@ -89,7 +89,7 @@
                 </a>
               </span>
               <span class="link-block">
-                <a href="https://arxiv.org/abs/2503.12745"
+                <a href="https://arxiv.org/abs/2508.04928"
                    class="external-link button is-normal is-rounded is-dark">
                   <span class="icon">
                       <i class="ai ai-arxiv"></i>
@@ -99,7 +99,7 @@
               </span>
               <!-- Code Link. -->
               <span class="link-block">
-                <a href="https://github.com/patrickqrim/ProtoDepth"
+                <a href="https://github.com/JungHeeKim29/calibration-token"
                    class="external-link button is-normal is-rounded is-dark">
                   <span class="icon">
                       <i class="fab fa-github"></i>
@@ -126,26 +126,26 @@
       }
       .label-text {
         color: black;
-        margin-bottom: 5px; /* reduced space between label and image */
+        margin-bottom: 1px; /* reduced space between label and image */
       }
     </style>
-    <div class="columns is-vcentered" style="gap: 10px;">
+    <div class="columns is-vcentered" style="gap: 1px;">
       <div class="column has-text-centered">
-        <p class="subtitle label-text">NYUv2 Scene</p>
-        <img class="demo-img" src="./static/demos/scene.png" alt="NYUv2 Scene">
+        <p class="subtitle label-text">ScanNet++ Scene</p>
+        <img class="demo-img" src="./static/demos/000019.jpg" alt="ScanNet++ Scene">
       </div>
       <div class="column has-text-centered">
-        <p class="subtitle label-text">CMP [CVPR '24]</p>
-        <img class="demo-img" src="./static/demos/base_demo_v3.gif" alt="CMP [CVPR '24]">
+        <p class="subtitle label-text">UniDepthV2</p>
+        <img class="demo-img" src="./static/demos/baseline_scannetpp.gif" alt="UniDepthV2">
       </div>
       <div class="column has-text-centered">
-        <p class="subtitle label-text">Ours [CVPR '25]</p>
-        <img class="demo-img" src="./static/demos/ours_demo.gif" alt="Ours [CVPR '25]">
+        <p class="subtitle label-text">+ Calibration Token</p>
+        <img class="demo-img" src="./static/demos/ours_scannetpp.gif" alt="+ Calibration Token">
       </div>
     </div>
-    <div class="has-text-centered" style="margin-top: 20px;">
+    <div class="has-text-centered" style="margin-top: 1px;">
       <p class="subtitle">
-        Demonstrating robust continual depth completion: performance over the course of training in the challenging mixed setting of adapting from indoor to outdoor environments.
+        Foundational monocular depth estimators (FMDEs) are unable to generalize to fisheye images due to differences in camera calibration and lens distortion. By adding our lightweight Calibration Tokens to the input, we correct for this coviariate shift.
       </p>
     </div>
   </div>
@@ -161,7 +161,7 @@
         <h2 class="title is-3">Abstract</h2>
         <div class="content has-text-justified">
           <p>
-            We present ProtoDepth, a novel prototype-based approach for continual learning of unsupervised depth completion, the multimodal 3D reconstruction task of predicting dense depth maps from RGB images and sparse point clouds. The unsupervised learning paradigm is well-suited for continual learning, as ground truth is not needed. However, when training on new non-stationary distributions, depth completion models will catastrophically forget previously learned information. We address forgetting by learning prototype sets that adapt the latent features of a frozen pretrained model to new domains. Since the original weights are not modified, ProtoDepth does not forget when test-time domain identity is known. To extend ProtoDepth to the challenging setting where the test-time domain identity is withheld, we propose to learn domain descriptors that enable the model to select the appropriate prototype set for inference. We evaluate ProtoDepth on benchmark dataset sequences, where we reduce forgetting compared to baselines by 52.2% for indoor and 53.2% for outdoor to achieve the state of the art.
+            We propose a method to extend foundational monocular depth estimators (FMDEs), trained on perspective images, to fisheye images. Despite being trained on tens of millions of images, FMDEs are susceptible to the covariate shift introduced by changes in camera calibration (intrinsic, distortion) parameters, leading to erroneous depth estimates. Our method aligns the distribution of latent embeddings encoding fisheye images to those of perspective images, enabling the reuse of FMDEs for fisheye cameras without retraining or finetuning. To this end, we introduce a set of Calibration Tokens as a light-weight adaptation mechanism that modulates the latent embeddings for alignment. By exploiting the already expressive latent space of FMDEs, we posit that modulating their embeddings avoids the negative impact of artifacts and loss introduced in conventional recalibration or map projection to a canonical reference frame in the image space. Our method is self-supervised and does not require fisheye images but leverages publicly available large-scale perspective image datasets. This is done by recalibrating perspective images to fisheye images, and enforcing consistency between their estimates during training. We evaluate our approach with several FMDEs, on both indoors and outdoors, where we consistently improve over state-of-the-art methods using a single set of tokens for both.
           </p>
         </div>
       </div>
@@ -177,11 +177,13 @@
     <div class="columns is-centered has-text-centered">
       <div class="column is-full-width">
         <h2 class="title is-3">Method Overview</h2>
-        <div class="content has-text-centered">
-          <img src="./static/images/main_figure.png" alt="Method Overview" style="max-width: 100%; height: auto; margin-bottom: 5px;">
+        <div class="content has-text-justified">
+          <img src="./static/images/methodV2-1.png" alt="Method Overview" style="max-width: 100%; height: auto; margin-bottom: 5px;">
           <p>
-            <strong>Overview of ProtoDepth.</strong> (a) In the agnostic setting, a prototype set is selected by maximizing the cosine similarity between an input sample descriptor and the learned domain descriptors. In the incremental setting, the domain identity is known. (b)
-            At inference, the similarity between the frozen queries and the keys of the selected prototype set determines how the learned prototypes contribute as local (additive) biases to the latent features. Additionally, a global (multiplicative) bias is applied using a 1×1 depthwise convolution.
+            <strong>Overview of Calibration Tokens</strong> 
+            <br>(1) We first transform calibrated perspective images to the fisheye frame to create synthetic fisheye image pairs. We use varying synthetic intrinsics so that we can model and generalize to different fisheye distortions. 
+            <br>(2) We then append Calibration Tokens to fisheye input for the frozen FMDE. 
+            <br>(3) We use an inverse transformation to warp the fisheye depth map to perspective frame and compute loss against perspective output to update each Calibration Token. Thus, our Calibration Token learns to modulate the fisheye features towards the perspective distribution.
           </p>
         </div>
       </div>
@@ -195,10 +197,37 @@
     <div class="columns is-centered has-text-centered">
       <div class="column is-full-width">
         <h2 class="title is-3">Visualization</h2>
+        <h2 class="title is-4">Reconstructions</h2>
+        <div class="columns is-vcentered" style="gap: 1px;">
+      <div class="column has-text-centered">
+          <p class="subtitle label-text">ScanNet++ Scene</p>
+          <img class="demo-img" src="./static/demos/000088.jpg" alt="ScanNet++ Scene">
+        </div>
+        <div class="column has-text-centered">
+          <p class="subtitle label-text">UniDepthV2</p>
+          <img class="demo-img" src="./static/demos/no_token3.gif" alt="UniDepthV2">
+        </div>
+        <div class="column has-text-centered">
+          <p class="subtitle label-text">+ Calibration Token</p>
+          <img class="demo-img" src="./static/demos/with_token3.gif" alt="+ Calibration Token">
+        </div>
+      </div>
+      <div class="columns is-vcentered" style="gap: 1px;">
+      <div class="column has-text-centered">
+          <img class="demo-img" src="./static/demos/000330.jpg" alt="ScanNet++ Scene">
+        </div>
+        <div class="column has-text-centered">
+          <img class="demo-img" src="./static/demos/no_token2.gif" alt="UniDepthV2">
+        </div>
+        <div class="column has-text-centered">
+          <img class="demo-img" src="./static/demos/with_token2.gif" alt="+ Calibration Token">
+        </div>
+      </div>
+        <h2 class="title is-4">Depth Maps</h2>
         <div class="content has-text-centered">
-          <img src="./static/images/qualitative.png" alt="Qualitative Comparison" style="max-width: 100%; height: auto; margin-bottom: 0px;">
+          <img src="./static/images/experimental_results-1.png" alt="Qualitative Comparison" style="max-width: 100%; height: auto; margin-bottom: 0px;">
           <p>
-            <strong>Qualitative comparison</strong> of ProtoDepth and baseline methods using VOICED on <strong>KITTI</strong> after continual training on <strong>Waymo</strong>. (a) Input sample from KITTI, (b) Baseline methods exhibit significant forgetting, particularly for small-surface-area objects (e.g., street signs and lamp posts) where sparse depth is limited, and photometric priors from KITTI are critical. In contrast, ProtoDepth produces high-fidelity depth predictions, effectively mitigating forgetting despite the large domain gap between KITTI and Waymo.
+            <strong>Qualitative comparison</strong> results on ScanNet++ and KITTI-360 datasets. Here, +C. T. indicates prediction results by appending Calibration Tokens to patch embeddings of the model located above. Calibration Tokens enable models to extend to different fisheye cameras, especially in regions with large distortions.
           </p>
         </div>
       </div>
@@ -211,11 +240,11 @@
   <div class="container is-max-desktop">
     <div class="columns is-centered has-text-centered">
       <div class="column is-full-width">
-        <h2 class="title is-4">Indoor Performance</h2>
+        <h2 class="title is-4">Quantitative Results</h2>
         <div class="content has-text-centered">
-          <img src="./static/images/indoor_results.png" alt="Qualitative Comparison" style="max-width: 100%; height: auto; margin-bottom: 5px;">
+          <img src="./static/images/quant.jpg" alt="Qualitative Comparison" style="max-width: 100%; height: auto; margin-bottom: 5px;">
           <p>
-            <strong>Quantitative results</strong> on <strong>indoor</strong> datasets. Models are initially trained on NYUv2 and continually trained on ScanNet, then VOID.
+            We evaluated zero-shot monocular depth estimation by incorporating trained Calibration Tokens into recent foundational monocular depth estimators models. Note: Our method uses the same training set for both the indoor and outdoor settings, whereas existing methods train separate models for each setting.
           </p>
         </div>
       </div>
@@ -226,33 +255,30 @@
 
 <section class="section">
   <div class="container is-max-desktop">
-    <div class="columns is-centered has-text-centered">
-      <div class="column is-full-width">
-        <h2 class="title is-4">Outdoor Performance</h2>
-        <div class="content has-text-centered">
-          <img src="./static/images/outdoor_results.png" alt="Qualitative Comparison" style="max-width: 100%; height: auto; margin-bottom: 5px;">
-          <p>
-            <strong>Quantitative results</strong> on <strong>outdoor</strong> datasets. Models are initially trained on KITTI and continually trained on Waymo, then VKITTI.
-          </p>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-
-<section class="section">
-  <div class="container is-max-desktop">
-    <h2 class="title is-3 has-text-centered">Domain Descriptor Analysis</h2>
+    <h2 class="title is-3 has-text-centered">Analysis</h2>
+    <h2 class="title is-4 has-text-centered">Feature Modulation</h2>
     <div class="columns is-vcentered">
       <!-- Left: Image -->
       <div class="column is-half has-text-centered">
-        <img src="./static/images/indoor_tsne.png" alt="Domain Descriptor t-SNE" style="max-width: 100%; height: auto;">
+        <img src="./static/images/tsne_plot.png" alt="Domain Descriptor t-SNE" style="max-width: 100%; height: auto;">
       </div>
       <!-- Right: Text -->
       <div class="column is-half">
         <p class="subtitle has-text-left">
-          <strong>t-SNE plot</strong> of KBNet sample descriptors for indoor validation datasets (NYUv2, ScanNet, VOID) and their respective domain descriptors learned during training in the agnostic setting. While most sample descriptors align closely with their respective domain descriptors, some overlap enables cross-domain generalization, improving performance in challenging scenarios.
+          <strong>t-SNE plot</strong> of perspective and fisheye image embeddings after image encoder. When the Calibration Tokens are appended to the fisheye input, the fisheye features are modulated towards the distribution of perspective features.
+        </p>
+      </div>
+    </div>
+    <h2 class="title is-4 has-text-centered">Layer-Wise vs. Single-Layer Tokens</h2>
+    <div class="columns is-vcentered">
+      <!-- Left: Image -->
+      <div class="column is-half has-text-centered">
+        <img src="./static/images/token_mod.png" alt="Domain Descriptor t-SNE" style="max-width: 100%; height: auto;">
+      </div>
+      <!-- Right: Text -->
+      <div class="column is-half">
+        <p class="subtitle has-text-left">
+          <strong>Attention maps</strong> showing how much the calibration tokens attend to the patch embeddings of the image. We opt to use unique calibration tokens per layer because they show higher attention scores across more layers. Most of the attention is in the heavily distorted regions at the edge, as we would expect from the Calibration Tokens.
         </p>
       </div>
     </div>
@@ -261,13 +287,15 @@
 
 
 
+
+
 <section class="section" id="BibTeX">
   <div class="container is-max-desktop content">
     <h2 class="title">BibTeX</h2>
-    <pre><code>@article{rim2025protodepth,
-      title={ProtoDepth: Unsupervised Continual Depth Completion with Prototypes},
-      author={Rim, Patrick and Park, Hyoungseob and Gangopadhyay, S and Zeng, Ziyao and Chung, Younjoon and Wong, Alex},
-      journal={arXiv preprint arXiv:2503.12745},
+    <pre><code>@article{gangopadhyay2025extending,
+      title={Extending foundational monocular depth estimators to fisheye cameras with calibration tokens},
+      author={Gangopadhyay, Suchisrit and Kim, Jung-Hee and Chen, Xien and Rim, Patrick and Park, Hyoungseob and Wong, Alex},
+      journal={arXiv preprint arXiv:2508.04928},
       year={2025}
     }</code></pre>
   </div>
@@ -276,7 +304,7 @@
 
 <footer class="footer">
   <div class="container">
-    <div class="content has-text-centered">
+    <!-- <div class="content has-text-centered">
       <a class="icon-link"
          href="https://arxiv.org/pdf/2503.12745">
         <i class="fas fa-file-pdf"></i>
@@ -284,7 +312,7 @@
       <a class="icon-link" href="https://patrickqrim.github.io/" class="external-link" disabled>
         <i class="fab fa-github"></i>
       </a>
-    </div>
+    </div> -->
     <div class="columns is-centered">
       <div class="column is-8">
         <div class="content">
