@@ -1,6 +1,6 @@
 # [ICCV 2025] Calibration Tokens
 
-This is the repository that contains source code for the [Calibration Tokens website](https://Suchisrit.github.io).
+This is the repository that contains source code for the [Calibration Tokens website](https://suchisrit.github.io/calibration-tokens/).
 
 If you find Calibration Tokens useful for your work please cite:
 ```
